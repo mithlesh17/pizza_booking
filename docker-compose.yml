@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: pizza_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: pizza_store
+    volumes:
+      - ./db_data_new:/var/lib/mysql
+    networks:
+      - pizza_booking_pizza_network
+
+  app:
+    build: ./app
+    container_name: pizza_app
+    restart: always
+    ports:
+      - "8091:80"
+    volumes:
+      - ./app:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_NAME: pizza_store
+      DB_USER: root
+      DB_PASS: rootpass
+    depends_on:
+      - db
+    networks:
+      - pizza_booking_pizza_network
+
+networks:
+  pizza_booking_pizza_network:
+    driver: bridge
